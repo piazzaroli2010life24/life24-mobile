@@ -4,6 +4,10 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }}>
       <Tabs.Screen
+        name="jogos"
+        options={{ title: "Jogos" }}
+      />
+      <Tabs.Screen
         name="index"
         options={{ title: "Feed" }}
       />
