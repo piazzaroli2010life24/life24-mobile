@@ -11,6 +11,8 @@ import React, {
 type MetaWearablesContextValue = {
   isReady: boolean;
   setIsReady: Dispatch<SetStateAction<boolean>>;
+  sdkError: string | null;
+  setSdkError: Dispatch<SetStateAction<string | null>>;
 };
 
 const MetaWearablesContext =
@@ -24,10 +26,11 @@ export function MetaWearablesProvider({
   children,
 }: MetaWearablesProviderProps) {
   const [isReady, setIsReady] = useState(false);
+  const [sdkError, setSdkError] = useState<string | null>(null);
 
   const value = useMemo(
-    () => ({ isReady, setIsReady }),
-    [isReady],
+    () => ({ isReady, setIsReady, sdkError, setSdkError }),
+    [isReady, sdkError],
   );
 
   return (
