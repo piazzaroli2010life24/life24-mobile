@@ -8,6 +8,10 @@ export default function TabsLayout() {
         options={{ title: "Feed" }}
       />
       <Tabs.Screen
+        name="life24h"
+        options={{ title: "Life24h" }}
+      />
+      <Tabs.Screen
         name="postar"
         options={{ title: "Postar" }}
       />
