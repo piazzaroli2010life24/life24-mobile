@@ -31,6 +31,14 @@ export default function TabsLayout() {
         name="jogos"
         options={{ title: "Jogos" }}
       />
+      <Tabs.Screen
+        name="notificacoes"
+        options={{ title: "Avisos" }}
+      />
+      <Tabs.Screen
+        name="mais"
+        options={{ title: "Mais" }}
+      />
     </Tabs>
   );
 }
