@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "life24-mobile",
+    "slug": "life24-mobile",
+    "version": "1.0.0",
+    "scheme": "life24",
+    "ios": {
+      "bundleIdentifier": "com.life24h.life24mobile",
+      "supportsTablet": true,
+      "associatedDomains": [
+        "applinks:aasa-site-delta.vercel.app"
+      ],
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "O Life24 usa a câmera para capturar imagens e permitir o uso dos óculos Meta.",
+        "NSBluetoothAlwaysUsageDescription": "O Life24 usa Bluetooth para se conectar aos seus óculos Meta.",
+        "NSBluetoothPeripheralUsageDescription": "O Life24 usa Bluetooth para parear e se comunicar com dispositivos vestíveis."
+      }
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          }
+        }
+      ],
+      [
+        "expo-meta-wearables-dat",
+        {
+          "urlScheme": "life24",
+          "metaAppId": "1129515266232654"
+        }
+      ],
+      "expo-router",
+      "expo-secure-store",
+      "expo-splash-screen",
+      "expo-status-bar",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b893e80e-ce79-49fe-b85a-cb6f7787c488"
+      }
+    },
+    "android": {
+      "package": "com.life24.app"
+    }
+  }
+}
