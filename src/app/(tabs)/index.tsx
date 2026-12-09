@@ -80,14 +80,24 @@ export default function FeedScreen() {
           <Text style={styles.title}>Seu feed</Text>
           <Text style={styles.subtitle}>As publicações mais recentes</Text>
         </View>
-        <Pressable
-          style={styles.postButton}
-          onPress={() => router.push("/(tabs)/postar")}
-          accessibilityRole="button"
-          accessibilityLabel="Postar foto"
-        >
-          <Text style={styles.postButtonText}>+ Postar foto</Text>
-        </Pressable>
+        <View style={styles.headerButtons}>
+          <Pressable
+            style={styles.fotosButton}
+            onPress={() => router.push("/fotos")}
+            accessibilityRole="button"
+            accessibilityLabel="Minhas fotos"
+          >
+            <Text style={styles.fotosButtonText}>Minhas fotos</Text>
+          </Pressable>
+          <Pressable
+            style={styles.postButton}
+            onPress={() => router.push("/(tabs)/postar")}
+            accessibilityRole="button"
+            accessibilityLabel="Postar foto"
+          >
+            <Text style={styles.postButtonText}>+ Postar foto</Text>
+          </Pressable>
+        </View>
       </View>
 
       {error ? (
@@ -169,6 +179,22 @@ const styles = StyleSheet.create({
     color: "#666666",
     fontSize: 14,
     marginTop: 2,
+  },
+  headerButtons: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  fotosButton: {
+    borderWidth: 1,
+    borderColor: "#7257FF",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  fotosButtonText: {
+    color: "#7257FF",
+    fontSize: 14,
+    fontWeight: "700",
   },
   postButton: {
     backgroundColor: "#7257FF",
