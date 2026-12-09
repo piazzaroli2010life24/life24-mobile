@@ -15,6 +15,10 @@ export default function TabsLayout() {
         name="explore"
         options={{ title: "Explorar" }}
       />
+      <Tabs.Screen
+        name="notificacoes"
+        options={{ title: "Avisos" }}
+      />
     </Tabs>
   );
 }
