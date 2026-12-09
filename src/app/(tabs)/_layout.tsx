@@ -12,6 +12,10 @@ export default function TabsLayout() {
         options={{ title: "Postar" }}
       />
       <Tabs.Screen
+        name="comunidades"
+        options={{ title: "Comunidades" }}
+      />
+      <Tabs.Screen
         name="explore"
         options={{ title: "Explorar" }}
       />
