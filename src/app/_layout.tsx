@@ -106,6 +106,10 @@ function AppContent() {
           <Stack.Screen name="index" />
           <Stack.Screen name="login" />
           <Stack.Screen name="signup" />
+          <Stack.Screen name="configuracoes" />
+          <Stack.Screen name="seguranca" />
+          <Stack.Screen name="marketplace" />
+          <Stack.Screen name="grupo-ia" />
           <Stack.Screen name="(tabs)" />
         </Stack>
       </ThemeProvider>
