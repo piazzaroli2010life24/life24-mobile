@@ -131,6 +131,19 @@ export default function Life24hScreen() {
           >
             <Text style={styles.liveButtonText}>Entrar ao vivo</Text>
           </Pressable>
+          <Pressable
+            style={styles.glassesButton}
+            onPress={() => router.push("/oculos")}
+            accessibilityRole="button"
+            accessibilityLabel="Ver câmera dos óculos"
+          >
+            <Text style={styles.glassesButtonText}>
+              Ver câmera dos óculos
+            </Text>
+          </Pressable>
+          <Text style={styles.glassesNote}>
+            Prévia local, só no app — ainda não vai ao vivo.
+          </Text>
         </View>
       </View>
 
@@ -364,6 +377,28 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "800",
+  },
+  glassesButton: {
+    alignItems: "center",
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "#8B5CF6",
+    borderRadius: 999,
+    marginTop: 12,
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+  },
+  glassesButtonText: {
+    color: "#DDD6FE",
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  glassesNote: {
+    color: "#71717A",
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 8,
+    textAlign: "center",
   },
   step: {
     flexDirection: "row",
