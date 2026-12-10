@@ -6,55 +6,55 @@ export default function TabsLayout() {
 
       <Tabs.Screen
         name="index"
-        options={ title: "Feed" }
+        options={{ title: "Feed" }}
       />
       <Tabs.Screen
         name="life24h"
-        options={ title: "Life24h" }
+        options={{ title: "Life24h" }}
       />
       <Tabs.Screen
         name="postar"
-        options={ title: "Postar" }
+        options={{ title: "Postar" }}
       />
       <Tabs.Screen
         name="perfil"
-        options={ title: "Perfil" }
+        options={{ title: "Perfil" }}
       />
       <Tabs.Screen
         name="explore"
-        options={ title: "Explorar" }
+        options={{ title: "Explorar" }}
       />
       <Tabs.Screen
         name="comunidades"
-        options={ title: "Comunidades" }
+        options={{ title: "Comunidades" }}
       />
       <Tabs.Screen
         name="jogos"
-        options={ title: "Jogos" }
+        options={{ title: "Jogos" }}
       />
       <Tabs.Screen
         name="chat"
-        options={ title: "Chat" }
+        options={{ title: "Chat" }}
       />
       <Tabs.Screen
         name="amigos"
-        options={ title: "Amigos" }
+        options={{ title: "Amigos" }}
       />
       <Tabs.Screen
         name="reels"
-        options={ title: "Reels" }
+        options={{ title: "Reels" }}
       />
       <Tabs.Screen
         name="stories"
-        options={ title: "Stories" }
+        options={{ title: "Stories" }}
       />
       <Tabs.Screen
         name="notificacoes"
-        options={ title: "Avisos" }
+        options={{ title: "Avisos" }}
       />
       <Tabs.Screen
         name="mais"
-        options={ title: "Mais" }
+        options={{ title: "Mais" }}
       />
     </Tabs>
   );

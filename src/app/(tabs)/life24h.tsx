@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
@@ -54,6 +55,7 @@ function formatDate(value: string) {
 }
 
 export default function Life24hScreen() {
+  const router = useRouter();
   const [momentos, setMomentos] = useState<PostComPerfil[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -118,9 +120,17 @@ export default function Life24hScreen() {
             começa no app do iPhone.
           </Text>
           <Text style={styles.liveEmptyNote}>
-            O ao vivo real ainda está em construção — primeiro com a câmera do
-            iPhone, depois com os óculos.
+            O ao vivo com a câmera do iPhone já funciona — o vídeo aparece na
+            página Life24h da web. O ao vivo pelos óculos vem depois.
           </Text>
+          <Pressable
+            style={styles.liveButton}
+            onPress={() => router.push("/ao-vivo")}
+            accessibilityRole="button"
+            accessibilityLabel="Entrar ao vivo"
+          >
+            <Text style={styles.liveButtonText}>Entrar ao vivo</Text>
+          </Pressable>
         </View>
       </View>
 
@@ -341,6 +351,19 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginTop: 10,
     textAlign: "center",
+  },
+  liveButton: {
+    alignItems: "center",
+    backgroundColor: "#DC2626",
+    borderRadius: 999,
+    marginTop: 16,
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+  },
+  liveButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "800",
   },
   step: {
     flexDirection: "row",

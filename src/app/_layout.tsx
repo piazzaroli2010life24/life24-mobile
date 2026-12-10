@@ -9,6 +9,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as MetaWearables from 'expo-meta-wearables-dat';
+import { registerGlobals } from '@livekit/react-native';
+
+// O LiveKit precisa dos "globals" do WebRTC registrados antes de usar.
+registerGlobals();
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import {
@@ -107,6 +111,7 @@ function AppContent() {
           <Stack.Screen name="login" />
           <Stack.Screen name="fotos" />
           <Stack.Screen name="signup" />
+          <Stack.Screen name="ao-vivo" />
           <Stack.Screen name="(tabs)" />
         </Stack>
       </ThemeProvider>
