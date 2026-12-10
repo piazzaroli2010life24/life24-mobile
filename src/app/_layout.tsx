@@ -112,6 +112,7 @@ function AppContent() {
           <Stack.Screen name="fotos" />
           <Stack.Screen name="signup" />
           <Stack.Screen name="ao-vivo" />
+          <Stack.Screen name="oculos" />
           <Stack.Screen name="(tabs)" />
         </Stack>
       </ThemeProvider>
