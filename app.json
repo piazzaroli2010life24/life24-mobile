@@ -30,7 +30,8 @@
         "expo-meta-wearables-dat",
         {
           "urlScheme": "life24",
-          "metaAppId": "1129515266232654"
+          "metaAppId": "0",
+          "clientToken": "developer-mode-placeholder"
         }
       ],
       "expo-router",
