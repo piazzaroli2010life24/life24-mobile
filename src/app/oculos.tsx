@@ -582,6 +582,13 @@ export default function OculosScreen() {
       >
         <Text style={styles.photoButtonText}>Tirar foto</Text>
       </Pressable>
+      {!transmitindo ? (
+        <Text style={styles.photoHint}>
+          A foto só funciona com o stream transmitindo. Estado atual:{" "}
+          {STREAM_LABELS[streamState]}. Se você minimizou o app, o stream
+          pausa: pare e inicie de novo.
+        </Text>
+      ) : null}
 
       {photoMessage ? (
         <View style={styles.photoBox}>
@@ -818,6 +825,13 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "800",
+  },
+  photoHint: {
+    color: "#A1A1AA",
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 8,
+    textAlign: "center",
   },
   buttonDisabled: {
     opacity: 0.5,
