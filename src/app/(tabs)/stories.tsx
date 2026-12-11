@@ -13,6 +13,7 @@ import {
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { VideoView, useVideoPlayer } from "expo-video";
+import { Life24Colors } from "@/constants/life24-theme";
 import { supabase } from "@/lib/supabase/client";
 
 type Story = {
@@ -409,14 +410,14 @@ export default function StoriesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#020617",
+    backgroundColor: Life24Colors.background,
   },
   center: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     gap: 12,
-    backgroundColor: "#020617",
+    backgroundColor: Life24Colors.background,
   },
   centerText: {
     color: "#A1A1AA",
@@ -513,7 +514,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: 12,
-    backgroundColor: "#0F172A",
+    backgroundColor: Life24Colors.surface,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
     borderRadius: 16,
