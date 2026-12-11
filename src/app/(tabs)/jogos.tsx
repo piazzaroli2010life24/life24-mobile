@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { Life24Colors } from "@/constants/life24-theme";
 
 type Game = {
   title: string;
@@ -249,7 +250,7 @@ export default function JogosScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0b0d12",
+    backgroundColor: Life24Colors.background,
   },
   content: {
     paddingHorizontal: 16,
@@ -278,9 +279,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   hero: {
-    backgroundColor: "#19142b",
+    backgroundColor: Life24Colors.violetHero,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderColor: Life24Colors.violetHeroBorder,
     borderRadius: 24,
     marginTop: 20,
     padding: 24,
@@ -355,16 +356,16 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   card: {
-    backgroundColor: "rgba(255, 255, 255, 0.035)",
+    backgroundColor: Life24Colors.surface,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderColor: Life24Colors.border,
     borderRadius: 16,
     overflow: "hidden",
   },
   gameImage: {
     width: "100%",
     aspectRatio: 16 / 10,
-    backgroundColor: "#1F2937",
+    backgroundColor: Life24Colors.surfaceElevated,
   },
   cardBody: {
     padding: 16,
@@ -435,9 +436,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   friendsBox: {
-    backgroundColor: "rgba(255, 255, 255, 0.035)",
+    backgroundColor: Life24Colors.surface,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderColor: Life24Colors.border,
     borderRadius: 16,
     marginTop: 24,
     padding: 20,
@@ -477,7 +478,7 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: "#34D399",
     borderWidth: 2,
-    borderColor: "#15161d",
+    borderColor: Life24Colors.surface,
     borderRadius: 6,
     height: 12,
     width: 12,
