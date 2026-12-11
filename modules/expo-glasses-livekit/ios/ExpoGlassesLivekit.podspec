@@ -37,7 +37,19 @@ Pod::Spec.new do |s|
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
-    'SWIFT_COMPILATION_MODE' => 'wholemodule'
+    'SWIFT_COMPILATION_MODE' => 'wholemodule',
+    # MWDATCore/MWDATCamera são frameworks dinâmicos do pacote SPM trazido
+    # pelo pod EMWDAT, gerados na pasta compartilhada de produtos
+    # ($(PODS_CONFIGURATION_BUILD_DIR)). Este módulo não declara
+    # spm_dependency (ver acima), então precisa destes caminhos para o
+    # compilador Swift resolver `import MWDATCore`/`import MWDATCamera`.
+    # Sem isso: "Unable to resolve module dependency: 'MWDATCore'".
+    # Explicit modules desligado neste target pelo mesmo motivo: o scanner
+    # de módulos explícitos não enxerga produtos SPM de outro pod.
+    'FRAMEWORK_SEARCH_PATHS' => '$(inherited) $(PODS_CONFIGURATION_BUILD_DIR)',
+    'SWIFT_INCLUDE_PATHS' => '$(inherited) $(PODS_CONFIGURATION_BUILD_DIR)',
+    'OTHER_LDFLAGS' => '$(inherited) -framework MWDATCore -framework MWDATCamera',
+    'SWIFT_ENABLE_EXPLICIT_MODULES' => 'NO'
   }
 
   # O pod EMWDAT (spm_dependency) é compilado direto na pasta compartilhada
