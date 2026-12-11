@@ -294,6 +294,9 @@ export default function ComunidadesScreen() {
           <Text style={styles.emptyTitle}>
             Ainda não há comunidades. Crie a primeira!
           </Text>
+          <Text style={styles.emptyText}>
+            Crie uma comunidade e convide pessoas com os mesmos interesses.
+          </Text>
         </View>
       }
       renderItem={({ item }) => {
@@ -359,6 +362,8 @@ const styles = StyleSheet.create({
   },
   hero: {
     backgroundColor: "#6D28D9",
+    borderWidth: 1,
+    borderColor: "rgba(196, 181, 253, 0.2)",
     borderRadius: 24,
     padding: 24,
     marginBottom: 16,
@@ -515,6 +520,13 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "700",
+    textAlign: "center",
+  },
+  emptyText: {
+    color: "#A1A1AA",
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: 8,
     textAlign: "center",
   },
 });

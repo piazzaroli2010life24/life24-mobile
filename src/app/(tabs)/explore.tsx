@@ -1,180 +1,348 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Image } from "expo-image";
+import { router } from "expo-router";
+import { Life24Colors } from "@/constants/life24-theme";
+import { supabase } from "@/lib/supabase/client";
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+type Atalho = {
+  icon: string;
+  title: string;
+  description: string;
+  route: string;
+};
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
-  const theme = useTheme();
+const atalhos: Atalho[] = [
+  {
+    icon: "📺",
+    title: "Life24h",
+    description: "Canais ao vivo com os óculos Ray-Ban Meta.",
+    route: "/(tabs)/life24h",
+  },
+  {
+    icon: "👥",
+    title: "Comunidades",
+    description: "Encontre pessoas com os mesmos interesses.",
+    route: "/(tabs)/comunidades",
+  },
+  {
+    icon: "🎮",
+    title: "Jogos",
+    description: "Descubra jogos e veja quem está jogando.",
+    route: "/(tabs)/jogos",
+  },
+  {
+    icon: "🎬",
+    title: "Reels",
+    description: "Vídeos curtos de até 90 segundos.",
+    route: "/(tabs)/reels",
+  },
+  {
+    icon: "✨",
+    title: "Stories",
+    description: "Momentos que duram 24 ou 48 horas.",
+    route: "/(tabs)/stories",
+  },
+  {
+    icon: "🛍️",
+    title: "Marketplace",
+    description: "Anúncios e ofertas da comunidade.",
+    route: "/marketplace",
+  },
+];
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
+type Foto = {
+  id: string;
+  image_url: string;
+};
+
+export default function ExplorarScreen() {
+  const [fotos, setFotos] = useState<Foto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadFotos = useCallback(async () => {
+    setError(null);
+    const { data, error: queryError } = await supabase
+      .from("posts")
+      .select("id, image_url")
+      .order("created_at", { ascending: false })
+      .limit(12);
+
+    if (queryError) {
+      setError("Não foi possível carregar as fotos. Tente novamente.");
+      return;
+    }
+
+    const comFoto = ((data ?? []) as Foto[]).filter(
+      (foto) => foto.image_url,
+    );
+    setFotos(comFoto);
+  }, []);
+
+  useEffect(() => {
+    void loadFotos().finally(() => setLoading(false));
+  }, [loadFotos]);
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    await loadFotos();
+    setRefreshing(false);
+  }
+
+  const header = (
+    <View>
+      <Text style={styles.kicker}>Descubra</Text>
+      <Text style={styles.title}>Explorar</Text>
+      <Text style={styles.subtitle}>
+        Tudo o que a rede tem para você, em um só lugar.
+      </Text>
+
+      <View style={styles.atalhos}>
+        {atalhos.map((atalho) => (
+          <Pressable
+            key={atalho.title}
+            style={styles.atalhoCard}
+            onPress={() => router.push(atalho.route as never)}
+            accessibilityRole="button"
+            accessibilityLabel={atalho.title}
+          >
+            <Text style={styles.atalhoIcon}>{atalho.icon}</Text>
+            <View style={styles.atalhoBody}>
+              <Text style={styles.atalhoTitle}>{atalho.title}</Text>
+              <Text style={styles.atalhoDescription}>
+                {atalho.description}
+              </Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <Text style={styles.sectionTitle}>Fotos recentes da comunidade</Text>
+      <Text style={styles.sectionSubtitle}>
+        As últimas fotos publicadas no feed
+      </Text>
+
+      {error ? (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+          <Pressable
+            style={styles.retryButton}
+            onPress={() => void loadFotos()}
+          >
+            <Text style={styles.retryButtonText}>Tentar novamente</Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={Life24Colors.violetSoft} />
+        <Text style={styles.centerText}>Carregando o Explorar...</Text>
+      </View>
+    );
+  }
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
-
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
-
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
-
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+    <FlatList
+      style={styles.container}
+      data={fotos}
+      keyExtractor={(item) => item.id}
+      numColumns={2}
+      ListHeaderComponent={header}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          tintColor={Life24Colors.violetSoft}
+          colors={[Life24Colors.violetSoft]}
+        />
+      }
+      contentContainerStyle={styles.list}
+      columnWrapperStyle={styles.row}
+      ListEmptyComponent={
+        <View style={styles.empty}>
+          <Text style={styles.emptyTitle}>Ainda não há fotos</Text>
+          <Text style={styles.emptyText}>
+            Quando alguém publicar uma foto no feed, ela aparece aqui.
+          </Text>
+        </View>
+      }
+      renderItem={({ item }) => (
+        <Pressable
+          style={styles.photoCard}
+          onPress={() => router.push("/(tabs)")}
+          accessibilityRole="button"
+          accessibilityLabel="Ver foto no feed"
+        >
+          <Image
+            source={{ uri: item.image_url }}
+            style={styles.photo}
+            contentFit="cover"
+            transition={200}
+          />
+        </Pressable>
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
   container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
+    flex: 1,
+    backgroundColor: Life24Colors.background,
   },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    backgroundColor: Life24Colors.background,
   },
   centerText: {
-    textAlign: 'center',
+    color: Life24Colors.textSecondary,
+    fontSize: 15,
   },
-  pressed: {
-    opacity: 0.7,
+  list: {
+    paddingHorizontal: 16,
+    paddingTop: 56,
+    paddingBottom: 32,
   },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
+  row: {
+    gap: 12,
   },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
+  kicker: {
+    color: Life24Colors.violetKicker,
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 2,
+    textTransform: "uppercase",
   },
-  collapsibleContent: {
-    alignItems: 'center',
+  title: {
+    color: Life24Colors.text,
+    fontSize: 28,
+    fontWeight: "800",
+    marginTop: 4,
   },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
+  subtitle: {
+    color: Life24Colors.textSecondary,
+    fontSize: 14,
+    marginTop: 4,
   },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
+  atalhos: {
+    marginTop: 20,
+  },
+  atalhoCard: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 14,
+    backgroundColor: Life24Colors.surface,
+    borderWidth: 1,
+    borderColor: Life24Colors.border,
+    borderRadius: 16,
+    marginBottom: 12,
+    padding: 16,
+  },
+  atalhoIcon: {
+    fontSize: 24,
+  },
+  atalhoBody: {
+    flex: 1,
+  },
+  atalhoTitle: {
+    color: Life24Colors.text,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  atalhoDescription: {
+    color: Life24Colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 2,
+  },
+  chevron: {
+    color: Life24Colors.textDim,
+    fontSize: 22,
+    fontWeight: "700",
+  },
+  sectionTitle: {
+    color: Life24Colors.text,
+    fontSize: 18,
+    fontWeight: "700",
+    marginTop: 12,
+  },
+  sectionSubtitle: {
+    color: Life24Colors.textSecondary,
+    fontSize: 13,
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  errorBox: {
+    backgroundColor: Life24Colors.dangerBackground,
+    borderRadius: 12,
+    marginBottom: 16,
+    padding: 12,
+  },
+  errorText: {
+    color: Life24Colors.dangerText,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  retryButton: {
+    alignSelf: "flex-start",
+    backgroundColor: Life24Colors.violet,
+    borderRadius: 10,
+    marginTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  retryButtonText: {
+    color: Life24Colors.text,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  photoCard: {
+    flex: 1,
+    backgroundColor: Life24Colors.surface,
+    borderWidth: 1,
+    borderColor: Life24Colors.border,
+    borderRadius: 16,
+    overflow: "hidden",
+    marginBottom: 12,
+  },
+  photo: {
+    width: "100%",
+    aspectRatio: 1,
+    backgroundColor: Life24Colors.surfaceElevated,
+  },
+  empty: {
+    alignItems: "center",
+    paddingVertical: 32,
+  },
+  emptyTitle: {
+    color: Life24Colors.text,
+    fontSize: 16,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  emptyText: {
+    color: Life24Colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: 8,
+    textAlign: "center",
   },
 });

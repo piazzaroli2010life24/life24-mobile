@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { Life24Colors } from "@/constants/life24-theme";
 import { supabase } from "@/lib/supabase/client";
 
 type Post = {
@@ -67,7 +68,7 @@ export default function FeedScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={Life24Colors.violetSoft} />
         <Text style={styles.centerText}>Carregando o feed...</Text>
       </View>
     );
@@ -113,7 +114,12 @@ export default function FeedScreen() {
         data={posts}
         keyExtractor={(item) => item.id}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={Life24Colors.violetSoft}
+            colors={[Life24Colors.violetSoft]}
+          />
         }
         contentContainerStyle={
           posts.length === 0 ? styles.emptyList : styles.list
@@ -150,17 +156,17 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Life24Colors.background,
   },
   center: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     gap: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Life24Colors.background,
   },
   centerText: {
-    color: "#666666",
+    color: Life24Colors.textSecondary,
     fontSize: 15,
   },
   header: {
@@ -172,11 +178,12 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   title: {
+    color: Life24Colors.text,
     fontSize: 24,
     fontWeight: "800",
   },
   subtitle: {
-    color: "#666666",
+    color: Life24Colors.textSecondary,
     fontSize: 14,
     marginTop: 2,
   },
@@ -186,24 +193,24 @@ const styles = StyleSheet.create({
   },
   fotosButton: {
     borderWidth: 1,
-    borderColor: "#7257FF",
+    borderColor: Life24Colors.violetBright,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   fotosButtonText: {
-    color: "#7257FF",
+    color: Life24Colors.violetText,
     fontSize: 14,
     fontWeight: "700",
   },
   postButton: {
-    backgroundColor: "#7257FF",
+    backgroundColor: Life24Colors.violet,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   postButtonText: {
-    color: "#FFFFFF",
+    color: Life24Colors.text,
     fontSize: 14,
     fontWeight: "700",
   },
@@ -224,12 +231,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   emptyTitle: {
+    color: Life24Colors.text,
     fontSize: 18,
     fontWeight: "700",
     textAlign: "center",
   },
   emptyText: {
-    color: "#666666",
+    color: Life24Colors.textSecondary,
     fontSize: 15,
     lineHeight: 22,
     textAlign: "center",
@@ -238,30 +246,32 @@ const styles = StyleSheet.create({
   errorBox: {
     marginHorizontal: 20,
     marginBottom: 12,
-    backgroundColor: "#FDECEC",
+    backgroundColor: Life24Colors.dangerBackground,
     borderRadius: 12,
     padding: 12,
   },
   errorText: {
-    color: "#8B1A1A",
+    color: Life24Colors.dangerText,
     fontSize: 14,
     lineHeight: 20,
   },
   retryButton: {
     alignSelf: "flex-start",
     marginTop: 8,
-    backgroundColor: "#7257FF",
+    backgroundColor: Life24Colors.violet,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   retryButtonText: {
-    color: "#FFFFFF",
+    color: Life24Colors.text,
     fontSize: 13,
     fontWeight: "700",
   },
   card: {
-    backgroundColor: "#F6F6F8",
+    backgroundColor: Life24Colors.surface,
+    borderWidth: 1,
+    borderColor: Life24Colors.border,
     borderRadius: 16,
     overflow: "hidden",
     paddingBottom: 12,
@@ -269,16 +279,17 @@ const styles = StyleSheet.create({
   photo: {
     width: "100%",
     aspectRatio: 4 / 3,
-    backgroundColor: "#E5E5EA",
+    backgroundColor: Life24Colors.surfaceElevated,
   },
   caption: {
+    color: Life24Colors.textBody,
     fontSize: 15,
     lineHeight: 22,
     paddingHorizontal: 14,
     paddingTop: 12,
   },
   date: {
-    color: "#888888",
+    color: Life24Colors.textDim,
     fontSize: 13,
     paddingHorizontal: 14,
     paddingTop: 6,

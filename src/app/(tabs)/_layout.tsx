@@ -1,8 +1,28 @@
 import { Tabs } from "expo-router";
 
+import { Life24Colors } from "@/constants/life24-theme";
+
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: Life24Colors.background,
+          borderTopColor: "rgba(255, 255, 255, 0.08)",
+          borderTopWidth: 1,
+          height: 58,
+          paddingBottom: 6,
+          paddingTop: 6,
+        },
+        tabBarActiveTintColor: Life24Colors.violetSoft,
+        tabBarInactiveTintColor: Life24Colors.textDim,
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: "600",
+        },
+      }}
+    >
 
       <Tabs.Screen
         name="index"

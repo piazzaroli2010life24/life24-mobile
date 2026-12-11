@@ -11,6 +11,7 @@ import {
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { Life24Colors } from "@/constants/life24-theme";
 import { supabase } from "@/lib/supabase/client";
 
 export default function PostarScreen() {
@@ -107,7 +108,7 @@ export default function PostarScreen() {
   if (checkingAuth) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={Life24Colors.violetSoft} />
         <Text style={styles.centerText}>Carregando...</Text>
       </View>
     );
@@ -190,7 +191,7 @@ export default function PostarScreen() {
       <TextInput
         style={styles.captionInput}
         placeholder="Escreva uma legenda (opcional)"
-        placeholderTextColor="#8A8A8A"
+        placeholderTextColor={Life24Colors.textDim}
         value={caption}
         onChangeText={setCaption}
         multiline
@@ -209,7 +210,7 @@ export default function PostarScreen() {
         disabled={uploading}
       >
         {uploading ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={Life24Colors.text} />
         ) : (
           <Text style={styles.publishButtonText}>Publicar no feed</Text>
         )}
@@ -230,7 +231,7 @@ export default function PostarScreen() {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Life24Colors.background,
     paddingHorizontal: 20,
     paddingTop: 56,
     paddingBottom: 32,
@@ -240,21 +241,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Life24Colors.background,
     paddingHorizontal: 24,
   },
   centerText: {
-    color: "#666666",
+    color: Life24Colors.textSecondary,
     fontSize: 15,
     textAlign: "center",
     lineHeight: 22,
   },
   title: {
+    color: Life24Colors.text,
     fontSize: 24,
     fontWeight: "800",
   },
   subtitle: {
-    color: "#666666",
+    color: Life24Colors.textSecondary,
     fontSize: 15,
     marginTop: 4,
     marginBottom: 20,
@@ -263,43 +265,46 @@ const styles = StyleSheet.create({
     width: "100%",
     aspectRatio: 4 / 3,
     borderRadius: 16,
-    backgroundColor: "#E5E5EA",
+    backgroundColor: Life24Colors.surfaceElevated,
     marginBottom: 16,
   },
   noPhoto: {
     width: "100%",
     aspectRatio: 4 / 3,
     borderRadius: 16,
-    backgroundColor: "#F6F6F8",
+    backgroundColor: Life24Colors.surface,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: Life24Colors.borderStrong,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
   noPhotoText: {
-    color: "#888888",
+    color: Life24Colors.textDim,
     fontSize: 15,
   },
   primaryButton: {
-    backgroundColor: "#7257FF",
+    backgroundColor: Life24Colors.violet,
     borderRadius: 12,
     alignItems: "center",
     paddingVertical: 14,
     marginBottom: 12,
   },
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: Life24Colors.text,
     fontSize: 16,
     fontWeight: "700",
   },
   publishButton: {
-    backgroundColor: "#101010",
+    backgroundColor: Life24Colors.violet,
     borderRadius: 12,
     alignItems: "center",
     paddingVertical: 14,
     marginTop: 4,
   },
   publishButtonText: {
-    color: "#FFFFFF",
+    color: Life24Colors.text,
     fontSize: 16,
     fontWeight: "700",
   },
@@ -307,7 +312,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   secondaryButton: {
-    borderColor: "#D0D0D0",
+    borderColor: Life24Colors.borderStrong,
     borderWidth: 1,
     borderRadius: 12,
     alignItems: "center",
@@ -315,13 +320,16 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   secondaryButtonText: {
+    color: Life24Colors.textBody,
     fontSize: 15,
     fontWeight: "700",
   },
   captionInput: {
-    borderColor: "#D0D0D0",
+    backgroundColor: Life24Colors.inputBackground,
+    borderColor: Life24Colors.border,
     borderWidth: 1,
     borderRadius: 12,
+    color: Life24Colors.text,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
@@ -330,13 +338,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   errorText: {
-    color: "#B00020",
+    color: Life24Colors.dangerSoft,
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 8,
   },
   successText: {
-    color: "#1B7A3D",
+    color: Life24Colors.success,
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 8,
@@ -357,13 +365,13 @@ const styles = StyleSheet.create({
   },
   captureButton: {
     flex: 1,
-    backgroundColor: "#7257FF",
+    backgroundColor: Life24Colors.violet,
     borderRadius: 12,
     alignItems: "center",
     paddingVertical: 14,
   },
   captureButtonText: {
-    color: "#FFFFFF",
+    color: Life24Colors.text,
     fontSize: 16,
     fontWeight: "700",
   },
