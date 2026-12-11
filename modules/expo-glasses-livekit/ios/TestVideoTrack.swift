@@ -6,7 +6,6 @@ import React
 /// Erros do Spike B (prova de injeção no LiveKit).
 public enum TestTrackError: LocalizedError {
   case alreadyActive
-  case bridgeUnavailable
   case moduleNotFound
   case factoryNotFound
   case localTracksNotFound
@@ -15,8 +14,6 @@ public enum TestTrackError: LocalizedError {
     switch self {
     case .alreadyActive:
       return "Já existe um track de teste ativo. Pare o teste antes de criar outro."
-    case .bridgeUnavailable:
-      return "Ponte React Native indisponível (appContext.reactBridge é nil)."
     case .moduleNotFound:
       return "Módulo LKRNWebRTCModule não encontrado na ponte."
     case .factoryNotFound:
@@ -41,11 +38,13 @@ public enum TestTrackError: LocalizedError {
 /// `source.capturer(capturer, didCapture: frame)`.
 ///
 /// Atenção: os símbolos Swift do WebRTC (`LKRTCVideoCapturer`,
-/// `LKRTCVPixelBuffer`, `LKRTCVideoFrame`, `videoSource()`,
-/// `videoTrack(with:trackId:)`) foram inferidos da API Objective-C pública
-/// do fork LiveKit (prefixo LK) e do padrão do `LKRNScreenCapturer.m` —
-/// não há fonte Swift publicada para conferir. Se o build falhar nesses
-/// símbolos, é aqui que o ajuste é feito.
+/// `LKRTCCVPixelBuffer`, `LKRTCVideoFrame`, `videoSource()`,
+/// `videoTrack(with:trackId:)`) seguem a API Objective-C pública
+/// do fork LiveKit (prefixo LK) e o padrão do `LKRNScreenCapturer.m`.
+/// Corrigido após o primeiro build EAS: `LKRTCVPixelBuffer` não existe,
+/// o nome certo é `LKRTCCVPixelBuffer`; e `AppContext.reactBridge` é
+/// internal no expo-modules-core 58, então o módulo é obtido pela API
+/// pública `nativeModule(named:)`.
 public final class TestVideoTrack {
   public static let shared = TestVideoTrack()
 
@@ -76,12 +75,11 @@ public final class TestVideoTrack {
   /// (o acesso à ponte e à factory é feito por aqui).
   public func create(appContext: AppContext?) throws -> [String: Any] {
     guard trackId == nil else { throw TestTrackError.alreadyActive }
-    guard let bridge = appContext?.reactBridge else {
-      throw TestTrackError.bridgeUnavailable
-    }
     // O módulo se registra no React Native com o nome da classe
     // (RCT_EXPORT_MODULE() sem nome explícito em LKRNWebRTCModule.m).
-    guard let module = bridge.module(forName: "LKRNWebRTCModule") as? NSObject else {
+    // AppContext.reactBridge é internal no expo-modules-core 58, então
+    // o acesso ao módulo é feito pela API pública nativeModule(named:).
+    guard let module: NSObject = appContext?.nativeModule(named: "LKRNWebRTCModule") else {
       throw TestTrackError.moduleNotFound
     }
     guard let factory = module.value(forKey: "peerConnectionFactory") as? LKRTCPeerConnectionFactory else {
@@ -162,7 +160,7 @@ public final class TestVideoTrack {
     }
     CVPixelBufferUnlockBaseAddress(buffer, [])
 
-    let rtcBuffer = LKRTCVPixelBuffer(pixelBuffer: buffer)
+    let rtcBuffer = LKRTCCVPixelBuffer(pixelBuffer: buffer)
     let timestampNs = Int64(DispatchTime.now().uptimeNanoseconds) - startTimeNs
     let frame = LKRTCVideoFrame(buffer: rtcBuffer, rotation: ._0, timeStampNs: timestampNs)
     source.capturer(capturer, didCapture: frame)
