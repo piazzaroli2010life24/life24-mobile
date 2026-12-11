@@ -25,7 +25,15 @@ const ROOM_NAME = "life24h";
 
 export default function TestePonteScreen() {
   const router = useRouter();
-  const { devices, streamState, refreshDevices } = useMetaGlasses({
+  const {
+    devices,
+    streamState,
+    isConfigured,
+    registrationState,
+    sdkReady,
+    configure,
+    refreshDevices,
+  } = useMetaGlasses({
     autoConfig: false,
   });
   const connectedDevice = devices.find(
@@ -37,6 +45,7 @@ export default function TestePonteScreen() {
   const [testBusy, setTestBusy] = useState(false);
   const [testStatus, setTestStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const roomRef = useRef<Room | null>(null);
   const localTrackRef = useRef<LocalVideoTrack | null>(null);
@@ -46,10 +55,43 @@ export default function TestePonteScreen() {
     ).toString(36)}`,
   );
 
-  // Atualiza a lista de óculos ao abrir a tela.
+  // Sincroniza o estado do hook com o SDK já configurado na abertura
+  // do app (mesmo padrão da tela dos óculos). Sem isto, o hook desta
+  // tela nunca fica "configurado" e refreshDevices() lança
+  // "SDK not configured", deixando a lista de óculos vazia.
   useEffect(() => {
-    void refreshDevices().catch(() => {});
+    if (sdkReady && !isConfigured) {
+      void configure().catch((err: unknown) => {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Erro ao sincronizar o SDK dos óculos.",
+        );
+      });
+    }
+  }, [sdkReady, isConfigured, configure]);
+
+  const atualizarDispositivos = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await refreshDevices();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível atualizar a lista de óculos.",
+      );
+    } finally {
+      setRefreshing(false);
+    }
   }, [refreshDevices]);
+
+  // Atualiza a lista de óculos quando o hook fica pronto.
+  useEffect(() => {
+    if (isConfigured) {
+      void atualizarDispositivos();
+    }
+  }, [isConfigured, atualizarDispositivos]);
 
   // Para o teste ao sair da tela, se ainda estiver rodando.
   useEffect(() => {
@@ -183,6 +225,29 @@ export default function TestePonteScreen() {
           segundos. Óculos conectado:{" "}
           {connectedDevice ? connectedDevice.name : "nenhum"}.
         </Text>
+        <Text style={styles.cardText}>
+          Registro: {registrationState} · Óculos encontrados:{" "}
+          {devices.length}
+          {devices.length > 0
+            ? ` (${devices
+                .map((d) => `${d.name || d.identifier}: ${d.linkState}`)
+                .join(", ")})`
+            : ""}
+        </Text>
+        <Pressable
+          style={[
+            styles.refreshButton,
+            (refreshing || !isConfigured) && styles.buttonDisabled,
+          ]}
+          onPress={() => void atualizarDispositivos()}
+          disabled={refreshing || !isConfigured}
+          accessibilityRole="button"
+          accessibilityLabel="Atualizar lista de óculos"
+        >
+          <Text style={styles.refreshButtonText}>
+            {refreshing ? "Atualizando…" : "Atualizar"}
+          </Text>
+        </Pressable>
         {previaLigada ? (
           <Text style={styles.warningText}>
             A prévia local está ligada. Pare o stream na tela dos óculos antes
@@ -349,6 +414,20 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     marginTop: 16,
     paddingVertical: 16,
+  },
+  refreshButton: {
+    alignItems: "center",
+    backgroundColor: "#1F1F2E",
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(196, 181, 253, 0.35)",
+    marginTop: 12,
+    paddingVertical: 10,
+  },
+  refreshButtonText: {
+    color: "#C4B5FD",
+    fontSize: 14,
+    fontWeight: "700",
   },
   testButtonText: {
     color: "#FFFFFF",

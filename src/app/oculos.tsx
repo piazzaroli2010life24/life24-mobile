@@ -134,6 +134,7 @@ export default function OculosScreen() {
   const router = useRouter();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [photoMessage, setPhotoMessage] = useState<string | null>(null);
   const [lastPhoto, setLastPhoto] = useState<PhotoData | null>(null);
@@ -350,6 +351,7 @@ export default function OculosScreen() {
 
   const atualizarDispositivos = useCallback(async () => {
     setError(null);
+    setRefreshing(true);
     try {
       await refreshDevices();
     } catch (err) {
@@ -358,6 +360,8 @@ export default function OculosScreen() {
           ? err.message
           : "Não foi possível atualizar a lista de óculos.",
       );
+    } finally {
+      setRefreshing(false);
     }
   }, [refreshDevices]);
 
@@ -481,13 +485,18 @@ export default function OculosScreen() {
         })}
 
         <Pressable
-          style={styles.smallButton}
+          style={[
+            styles.smallButton,
+            (refreshing || !isConfigured || busy) && styles.buttonDisabled,
+          ]}
           onPress={() => void atualizarDispositivos()}
-          disabled={!isConfigured || busy}
+          disabled={!isConfigured || busy || refreshing}
           accessibilityRole="button"
           accessibilityLabel="Atualizar lista de óculos"
         >
-          <Text style={styles.smallButtonText}>Atualizar</Text>
+          <Text style={styles.smallButtonText}>
+            {refreshing ? "Atualizando…" : "Atualizar"}
+          </Text>
         </Pressable>
       </View>
 
