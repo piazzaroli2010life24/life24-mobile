@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.stopTestTrack = exports.createTestTrack = exports.probeGlassesFrames = void 0;
+exports.stopGlassesLive = exports.startGlassesLive = exports.stopTestTrack = exports.createTestTrack = exports.probeGlassesFrames = void 0;
 const expo_modules_core_1 = require("expo-modules-core");
 const ExpoGlassesLivekit = (0, expo_modules_core_1.requireNativeModule)("ExpoGlassesLivekit");
 /**
@@ -27,3 +27,19 @@ async function stopTestTrack() {
     return ExpoGlassesLivekit.stopTestTrack();
 }
 exports.stopTestTrack = stopTestTrack;
+/**
+ * Ponte completa — ao vivo com os óculos.
+ * Cria a sessão DAT com o óculos informado e um track de vídeo nativo
+ * alimentado pelos frames reais dos óculos. Devolve o id do track, que
+ * fica registrado em `localTracks` do WebRTC para o JS publicar na sala.
+ * Nunca rode junto com a prévia local da tela de óculos.
+ */
+async function startGlassesLive(deviceId) {
+    return ExpoGlassesLivekit.startGlassesLive(deviceId);
+}
+exports.startGlassesLive = startGlassesLive;
+/** Para o ao vivo com os óculos criado por `startGlassesLive`. */
+async function stopGlassesLive() {
+    return ExpoGlassesLivekit.stopGlassesLive();
+}
+exports.stopGlassesLive = stopGlassesLive;

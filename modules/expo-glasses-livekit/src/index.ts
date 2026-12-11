@@ -11,6 +11,10 @@ export interface TestTrackResult {
   trackId: string;
 }
 
+export interface GlassesLiveResult {
+  trackId: string;
+}
+
 const ExpoGlassesLivekit = requireNativeModule("ExpoGlassesLivekit");
 
 /**
@@ -37,4 +41,22 @@ export async function createTestTrack(): Promise<TestTrackResult> {
 /** Para o track de teste criado por `createTestTrack`. */
 export async function stopTestTrack(): Promise<void> {
   return ExpoGlassesLivekit.stopTestTrack();
+}
+
+/**
+ * Ponte completa — ao vivo com os óculos.
+ * Cria a sessão DAT com o óculos informado e um track de vídeo nativo
+ * alimentado pelos frames reais dos óculos. Devolve o id do track, que
+ * fica registrado em `localTracks` do WebRTC para o JS publicar na sala.
+ * Nunca rode junto com a prévia local da tela de óculos.
+ */
+export async function startGlassesLive(
+  deviceId: string,
+): Promise<GlassesLiveResult> {
+  return ExpoGlassesLivekit.startGlassesLive(deviceId);
+}
+
+/** Para o ao vivo com os óculos criado por `startGlassesLive`. */
+export async function stopGlassesLive(): Promise<void> {
+  return ExpoGlassesLivekit.stopGlassesLive();
 }
