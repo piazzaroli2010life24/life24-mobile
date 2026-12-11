@@ -71,16 +71,41 @@ public final class GlassesFrameProbe {
     do {
       try session.start()
 
-      guard let stream = try session.addStream(
-        config: StreamSessionConfig(
-          videoCodec: .raw,
-          resolution: .medium,
-          frameRate: 24,
-          skipAppLaunch: false
+      // O addStream pode retornar nil se for chamado no mesmo instante do
+      // start(): a sessão muda de estado de forma assíncrona e, sem ceder a
+      // MainActor, a transição nunca acontece. No fluxo do pacote Expo cada
+      // etapa passa pela ponte JS e cede a fila naturalmente. Aqui tentamos
+      // de novo algumas vezes, dormindo entre as tentativas (o sleep cede a
+      // MainActor e deixa o SDK processar a transição).
+      var stream: StreamSession?
+      var lastState = "desconhecido"
+      let stateToken = session.statePublisher.listen { state in
+        Task { @MainActor in
+          NSLog("[GlassesLiveKit] probe: estado da sessão = %@", String(describing: state))
+        }
+      }
+      for attempt in 1...10 {
+        stream = try session.addStream(
+          config: StreamSessionConfig(
+            videoCodec: .raw,
+            resolution: .medium,
+            frameRate: 24,
+            skipAppLaunch: false
+          )
         )
-      ) else {
+        if stream != nil {
+          NSLog("[GlassesLiveKit] probe: addStream ok na tentativa %d", attempt)
+          break
+        }
+        lastState = "tentativa \(attempt) retornou nil"
+        try await Task.sleep(nanoseconds: 500_000_000)
+      }
+      _ = stateToken
+      guard let stream else {
         session.stop()
-        throw ProbeError.streamFailed("addStream retornou nil")
+        throw ProbeError.streamFailed(
+          "addStream retornou nil em 10 tentativas (\(lastState))"
+        )
       }
 
       var frameToken: AnyListenerToken?
