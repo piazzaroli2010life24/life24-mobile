@@ -113,6 +113,7 @@ function AppContent() {
           <Stack.Screen name="signup" />
           <Stack.Screen name="ao-vivo" />
           <Stack.Screen name="oculos" />
+          <Stack.Screen name="teste-ponte" />
           <Stack.Screen name="(tabs)" />
         </Stack>
       </ThemeProvider>

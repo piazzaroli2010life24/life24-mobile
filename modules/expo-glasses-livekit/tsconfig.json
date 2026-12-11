@@ -1,0 +1,1 @@
+{"compilerOptions":{"outDir":"build"},"extends":"expo-module-scripts/tsconfig.base.json","include":["src"]}
