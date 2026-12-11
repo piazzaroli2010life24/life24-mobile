@@ -40,5 +40,26 @@ Pod::Spec.new do |s|
     'SWIFT_COMPILATION_MODE' => 'wholemodule'
   }
 
+  # O pod EMWDAT (spm_dependency) é compilado direto na pasta compartilhada
+  # de produtos, e o modulemap dele cai em
+  #   $PODS_CONFIGURATION_BUILD_DIR/EMWDAT.modulemap
+  # mas o CocoaPods referencia a dependência deste módulo em
+  #   $PODS_CONFIGURATION_BUILD_DIR/EMWDAT/EMWDAT.modulemap
+  # Sem esta cópia, a compilação Swift falha com
+  # "module map file ... EMWDAT/EMWDAT.modulemap not found".
+  s.script_phases = [
+    {
+      :name => 'Copy EMWDAT modulemap to expected location',
+      :execution_position => :before_compile,
+      :script => <<~'SCRIPT'
+        if [ -f "${PODS_CONFIGURATION_BUILD_DIR}/EMWDAT.modulemap" ]; then
+          mkdir -p "${PODS_CONFIGURATION_BUILD_DIR}/EMWDAT"
+          cp -f "${PODS_CONFIGURATION_BUILD_DIR}/EMWDAT.modulemap" "${PODS_CONFIGURATION_BUILD_DIR}/EMWDAT/EMWDAT.modulemap"
+          cp -f "${PODS_CONFIGURATION_BUILD_DIR}/EMWDAT-umbrella.h" "${PODS_CONFIGURATION_BUILD_DIR}/EMWDAT/EMWDAT-umbrella.h" || true
+        fi
+      SCRIPT
+    }
+  ]
+
   s.source_files = '**/*.swift'
 end
