@@ -1,14 +1,16 @@
 import ExpoModulesCore
 
-/// Módulo local Expo com os dois spikes da ponte óculos → LiveKit.
+/// Módulo local Expo da ponte óculos → LiveKit.
 ///
 /// - Spike A (`probeGlassesFrames`): prova que o DAT SDK entrega os frames
 ///   brutos dos óculos (ver `GlassesFrameProbe.swift`).
 /// - Spike B (`createTestTrack` / `stopTestTrack`): prova que dá para injetar
 ///   frames no LiveKit (ver `TestVideoTrack.swift`).
+/// - Ponte completa (`startGlassesLive` / `stopGlassesLive`): frames reais
+///   dos óculos alimentando um track do LiveKit (ver `GlassesLiveTrack.swift`).
 ///
-/// Somente iOS e somente testes. O módulo não mexe em registro, permissões
-/// nem na tela de óculos existente (`src/app/oculos.tsx`).
+/// Somente iOS. O módulo não mexe em registro, permissões nem na tela de
+/// óculos existente (`src/app/oculos.tsx`).
 public class ExpoGlassesLivekitModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ExpoGlassesLivekit")
@@ -29,6 +31,19 @@ public class ExpoGlassesLivekitModule: Module {
 
     AsyncFunction("stopTestTrack") { () in
       TestVideoTrack.shared.stop()
+    }
+
+    // Ponte completa — ao vivo com os óculos. Cria a sessão DAT e o track
+    // nativo; o JS publica o track na sala do LiveKit.
+    AsyncFunction("startGlassesLive") { (deviceId: String) async throws -> [String: Any] in
+      let appContext = self.appContext
+      return try await GlassesLiveTrack.shared.start(
+        deviceId: deviceId, appContext: appContext
+      )
+    }
+
+    AsyncFunction("stopGlassesLive") { () async in
+      await GlassesLiveTrack.shared.stop()
     }
   }
 }
