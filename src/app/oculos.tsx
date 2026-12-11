@@ -592,6 +592,17 @@ export default function OculosScreen() {
         web, use a aba Life24h → Entrar ao vivo (câmera do iPhone). O
         ao vivo pelos óculos vem depois.
       </Text>
+
+      <Pressable
+        style={styles.bridgeButton}
+        onPress={() => router.push("/teste-ponte")}
+        accessibilityRole="button"
+        accessibilityLabel="Testar ponte óculos para LiveKit"
+      >
+        <Text style={styles.bridgeButtonText}>
+          Testar ponte (óculos → ao vivo)
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -828,5 +839,19 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginTop: 16,
     textAlign: "center",
+  },
+  bridgeButton: {
+    alignItems: "center",
+    backgroundColor: "#27272A",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+    borderRadius: 999,
+    marginTop: 12,
+    paddingVertical: 16,
+  },
+  bridgeButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "800",
   },
 });
