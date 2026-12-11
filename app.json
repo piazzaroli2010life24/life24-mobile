@@ -12,6 +12,7 @@
       ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["audio"],
         "NSCameraUsageDescription": "O Life24 usa a câmera para capturar imagens e permitir o uso dos óculos Meta.",
         "NSBluetoothAlwaysUsageDescription": "O Life24 usa Bluetooth para se conectar aos seus óculos Meta.",
         "NSBluetoothPeripheralUsageDescription": "O Life24 usa Bluetooth para parear e se comunicar com dispositivos vestíveis."
