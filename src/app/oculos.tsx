@@ -241,11 +241,30 @@ export default function OculosScreen() {
           );
         }
       }
-      const id = await createSession();
+      // Atualiza a lista antes de criar a sessão e usa o óculos
+      // conectado explicitamente: a seleção automática do SDK pode
+      // falhar com "No eligible device" mesmo com o óculos listado
+      // e conectado. Se a primeira tentativa falhar por isso, espera
+      // um pouco e tenta uma vez só com o mesmo óculos.
+      await refreshDevices();
+      let id: string;
+      try {
+        id = await createSession(connectedDevice.identifier);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "";
+        if (!message.toLowerCase().includes("eligible")) {
+          throw err;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        id = await createSession(connectedDevice.identifier);
+      }
       sessionRef.current = id;
       setSessionId(id);
       await startSession(id);
-      await addStreamToSession(id, STREAM_CONFIG);
+      await addStreamToSession(id, {
+        ...STREAM_CONFIG,
+        deviceId: connectedDevice.identifier,
+      });
     } catch (err) {
       // Se a sessão foi criada, para ela para não deixar lixo aberto.
       if (sessionRef.current) {
@@ -268,6 +287,7 @@ export default function OculosScreen() {
     connectedDevice,
     permissionStatus,
     requestPermission,
+    refreshDevices,
     createSession,
     startSession,
     addStreamToSession,
