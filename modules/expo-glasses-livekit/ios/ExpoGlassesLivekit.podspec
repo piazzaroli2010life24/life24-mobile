@@ -28,13 +28,12 @@ Pod::Spec.new do |s|
   # garante a mesma versão do WebRTC (LiveKitWebRTC) neste módulo.
   s.dependency 'livekit-react-native-webrtc'
 
-  # Meta Wearables DAT SDK via Swift Package Manager, travado em 0.6.x
-  # (mesmo padrão do podspec do expo-meta-wearables-dat).
-  spm_dependency(s,
-    url: 'https://github.com/facebook/meta-wearables-dat-ios',
-    requirement: { kind: 'upToNextMinorVersion', minimumVersion: '0.6.0' },
-    products: ['MWDATCore', 'MWDATCamera']
-  )
+  # DAT SDK (MWDATCore/MWDATCamera) via o pod EMWDAT (expo-meta-wearables-dat).
+  s.dependency 'EMWDAT'
+  # NÃO declarar spm_dependency aqui: dois pods declarando o mesmo pacote SPM
+  # quebram o build ("Umbrella for module 'EMWDAT' already covers this
+  # directory"). O pod EMWDAT já traz o pacote meta-wearables-dat-ios e
+  # os módulos MWDATCore/MWDATCamera continuam importáveis por aqui.
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
