@@ -30,6 +30,12 @@ export async function publishGlassesTrack(
     const localTrack = new LocalVideoTrack(mediaStreamTrack);
     await room.localParticipant.publishTrack(localTrack, {
       source: Track.Source.Camera,
+      // Qualidade máxima: sem camadas simulcast (a web recebe a imagem
+      // cheia) e taxa de dados alta para não pixelar. Se a rede apertar,
+      // prefere baixar a fluidez a borrar a imagem.
+      simulcast: false,
+      videoEncoding: { maxBitrate: 3_500_000, maxFramerate: 24 },
+      degradationPreference: "maintain-resolution",
     });
     return { trackId, localTrack };
   } catch (err) {
