@@ -11,6 +11,48 @@ type Item = {
 
 const items: Item[] = [
   {
+    icon: "👤",
+    title: "Perfil",
+    description: "Sua conta e suas publicações.",
+    route: "/(tabs)/perfil",
+  },
+  {
+    icon: "🔎",
+    title: "Explorar",
+    description: "Descubra pessoas, comunidades e momentos.",
+    route: "/(tabs)/explore",
+  },
+  {
+    icon: "🎮",
+    title: "Jogos",
+    description: "Jogos para jogar com a comunidade.",
+    route: "/(tabs)/jogos",
+  },
+  {
+    icon: "💬",
+    title: "Chat",
+    description: "Suas conversas.",
+    route: "/(tabs)/chat",
+  },
+  {
+    icon: "🧑‍🤝‍🧑",
+    title: "Amigos",
+    description: "Pessoas que você segue e que seguem você.",
+    route: "/(tabs)/amigos",
+  },
+  {
+    icon: "⭕",
+    title: "Stories",
+    description: "Momentos que somem em 24 horas.",
+    route: "/(tabs)/stories",
+  },
+  {
+    icon: "🔔",
+    title: "Avisos",
+    description: "Notificações da sua conta.",
+    route: "/(tabs)/notificacoes",
+  },
+  {
     icon: "🛍️",
     title: "Marketplace",
     description: "Anúncios e ofertas da comunidade.",

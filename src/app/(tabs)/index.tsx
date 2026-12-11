@@ -91,12 +91,12 @@ export default function FeedScreen() {
             <Text style={styles.fotosButtonText}>Minhas fotos</Text>
           </Pressable>
           <Pressable
-            style={styles.postButton}
-            onPress={() => router.push("/(tabs)/postar")}
+            style={styles.menuButton}
+            onPress={() => router.push("/(tabs)/mais")}
             accessibilityRole="button"
-            accessibilityLabel="Postar foto"
+            accessibilityLabel="Abrir o menu Mais"
           >
-            <Text style={styles.postButtonText}>+ Postar foto</Text>
+            <Text style={styles.menuButtonText}>☰</Text>
           </Pressable>
         </View>
       </View>
@@ -203,15 +203,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
   },
-  postButton: {
-    backgroundColor: Life24Colors.violet,
+  menuButton: {
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: Life24Colors.borderStrong,
     borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
-  postButtonText: {
+  menuButtonText: {
     color: Life24Colors.text,
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: "700",
   },
   list: {
