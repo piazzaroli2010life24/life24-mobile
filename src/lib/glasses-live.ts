@@ -11,14 +11,25 @@ import { startGlassesLive, stopGlassesLive } from "expo-glasses-livekit";
  * (`MediaStreamTrack` → `LocalVideoTrack`) e pedimos ao LiveKit para
  * publicar. O áudio continua sendo o microfone do iPhone.
  */
+/**
+ * Liga a sessão dos óculos ANTES de entrar na sala, igual ao teste de
+ * frames (Spike A), que entrega imagem. Em 2026-12-12, ligar a sessão
+ * já dentro da sala resultava em vídeo publicado sem nenhum quadro.
+ */
+export async function iniciarOculosAoVivo(
+  deviceId: string,
+): Promise<string> {
+  const { trackId } = await startGlassesLive(deviceId);
+  return trackId;
+}
+
 export async function publishGlassesTrack(
   room: Room,
-  deviceId: string,
+  trackId: string,
 ): Promise<{
   trackId: string;
   localTrack: LocalVideoTrack;
 }> {
-  const { trackId } = await startGlassesLive(deviceId);
   try {
     const mediaStreamTrack = new MediaStreamTrack({
       id: trackId,
