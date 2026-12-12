@@ -104,32 +104,27 @@ public final class GlassesLiveTrack {
     do {
       try session.start()
 
-      // Resolução alta primeiro (imagem menos borrada na web); se os
-      // óculos recusarem, cai para a média, que já foi provada.
+      // Resolução média, a provada no Spike A e no primeiro ao vivo.
+      // A alta foi testada em 2026-12-11 e o stream abre mas não entrega
+      // frames (tela preta na prévia do ao vivo e na web), então não usar.
       var stream: StreamSession?
-      for resolution in [StreamingResolution.high, .medium] {
-        for attempt in 1...10 {
-          stream = try session.addStream(
-            config: StreamSessionConfig(
-              videoCodec: .raw,
-              resolution: resolution,
-              frameRate: 24,
-              skipAppLaunch: false
-            )
+      for attempt in 1...10 {
+        stream = try session.addStream(
+          config: StreamSessionConfig(
+            videoCodec: .raw,
+            resolution: .medium,
+            frameRate: 24,
+            skipAppLaunch: false
           )
-          if stream != nil {
-            NSLog(
-              "[GlassesLiveKit] live: addStream ok (%@) na tentativa %d",
-              String(describing: resolution), attempt
-            )
-            break
-          }
-          try await Task.sleep(nanoseconds: 500_000_000)
+        )
+        if stream != nil {
+          NSLog("[GlassesLiveKit] live: addStream ok na tentativa %d", attempt)
+          break
         }
-        if stream != nil { break }
+        try await Task.sleep(nanoseconds: 500_000_000)
       }
       guard let stream else {
-        throw GlassesLiveError.streamFailed("addStream retornou nil nas resoluções alta e média")
+        throw GlassesLiveError.streamFailed("addStream retornou nil")
       }
 
       // Cada frame dos óculos vai direto para a fonte do WebRTC. O formato
