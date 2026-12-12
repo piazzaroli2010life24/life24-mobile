@@ -22,6 +22,7 @@ import {
   type LocalVideoTrack,
 } from "livekit-client";
 import { useMetaGlasses } from "@/hooks/useMetaGlasses";
+import { supabase } from "@/lib/supabase/client";
 import {
   pararOculosAoVivo,
   publishGlassesTrack,
@@ -245,6 +246,14 @@ export default function AoVivoScreen() {
       }
 
       try {
+        // Identidade fixa por usuário: entrar de novo substitui a sessão
+        // antiga na sala, em vez de deixar uma tela preta fantasma ao
+        // lado da live. Sem sessão, mantém o nome aleatório.
+        const { data: sessionData } = await supabase.auth.getSession();
+        const userId = sessionData.session?.user?.id;
+        if (userId) {
+          identityRef.current = `iphone-${userId}`;
+        }
         const response = await fetch(TOKEN_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
