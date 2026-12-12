@@ -305,7 +305,7 @@ export default function AoVivoScreen() {
           serverUrl={LIVEKIT_URL}
           token={token}
           connect
-          audio
+          audio={modo === "iphone"}
           video={modo === "iphone"}
           onDisconnected={sairDoAoVivo}
           onError={(err) => {
