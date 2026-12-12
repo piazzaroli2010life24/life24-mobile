@@ -8,7 +8,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import * as MetaWearables from 'expo-meta-wearables-dat';
+import * as MetaWearables from '@chrisgocode/expo-meta-wearables-dat';
 import { registerGlobals } from '@livekit/react-native';
 
 // O LiveKit precisa dos "globals" do WebRTC registrados antes de usar.

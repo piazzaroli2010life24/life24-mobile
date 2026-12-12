@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import {
   useMetaWearables,
   type UseMetaWearablesOptions,
-} from "expo-meta-wearables-dat";
+} from "@chrisgocode/expo-meta-wearables-dat";
 import { useMetaWearablesContext } from "@/hooks/MetaWearablesContext";
 
 /**
@@ -10,7 +10,7 @@ import { useMetaWearablesContext } from "@/hooks/MetaWearablesContext";
  *
  * Reúne o estado do SDK (do MetaWearablesContext, configurado na
  * abertura do app em _layout.tsx) com o hook de sessão e stream do
- * pacote expo-meta-wearables-dat 1.3.0. As telas usam este hook em
+ * pacote @chrisgocode/expo-meta-wearables-dat 2.2.0 (DAT SDK 1.0). As telas usam este hook em
  * vez de importar o pacote diretamente.
  *
  * O hook do pacote pode configurar o SDK sozinho (autoConfig), mas

@@ -18,7 +18,7 @@ Pod::Spec.new do |s|
   s.license        = package['license']
   s.author         = 'LIFE24h'
   s.homepage       = package['homepage']
-  s.platforms      = { :ios => '17.0' }
+  s.platforms      = { :ios => '17.2' }
   s.swift_version  = '5.9'
   s.source         = { :git => 'https://github.com/piazzaroli2010life24/life24-mobile' }
   s.static_framework = true
@@ -28,7 +28,8 @@ Pod::Spec.new do |s|
   # garante a mesma versão do WebRTC (LiveKitWebRTC) neste módulo.
   s.dependency 'livekit-react-native-webrtc'
 
-  # DAT SDK (MWDATCore/MWDATCamera) via o pod EMWDAT (expo-meta-wearables-dat).
+  # DAT SDK 1.0 (MWDATCore/MWDATCamera) via o pod EMWDAT
+  # (@chrisgocode/expo-meta-wearables-dat).
   s.dependency 'EMWDAT'
   # NÃO declarar spm_dependency aqui: dois pods declarando o mesmo pacote SPM
   # quebram o build ("Umbrella for module 'EMWDAT' already covers this

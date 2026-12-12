@@ -15,7 +15,13 @@
         "UIBackgroundModes": ["audio"],
         "NSCameraUsageDescription": "O Life24 usa a câmera para capturar imagens e permitir o uso dos óculos Meta.",
         "NSBluetoothAlwaysUsageDescription": "O Life24 usa Bluetooth para se conectar aos seus óculos Meta.",
-        "NSBluetoothPeripheralUsageDescription": "O Life24 usa Bluetooth para parear e se comunicar com dispositivos vestíveis."
+        "NSBluetoothPeripheralUsageDescription": "O Life24 usa Bluetooth para parear e se comunicar com dispositivos vestíveis.",
+        "NSLocalNetworkUsageDescription": "O Life24 usa a rede local para receber o vídeo dos óculos Meta por Wi-Fi direto.",
+        "NSBonjourServices": ["_bonjour._tcp"]
+      },
+      "entitlements": {
+        "com.apple.developer.networking.HotspotConfiguration": true,
+        "com.apple.developer.networking.wifi-info": true
       }
     },
     "plugins": [
@@ -23,12 +29,12 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "17.0"
+            "deploymentTarget": "17.2"
           }
         }
       ],
       [
-        "expo-meta-wearables-dat",
+        "@chrisgocode/expo-meta-wearables-dat",
         {
           "urlScheme": "life24",
           "metaAppId": "0",

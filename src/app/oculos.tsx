@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { Image } from "expo-image";
-import { EMWDATStreamView } from "expo-meta-wearables-dat";
+import { EMWDATStreamView } from "@chrisgocode/expo-meta-wearables-dat";
 import type {
   Device,
   DeviceSessionErrorCode,
@@ -17,12 +17,13 @@ import type {
   RegistrationState,
   StreamSessionError,
   StreamSessionState,
-} from "expo-meta-wearables-dat";
+} from "@chrisgocode/expo-meta-wearables-dat";
 import { useMetaGlasses } from "@/hooks/useMetaGlasses";
 
 // Prévia local da câmera dos óculos Ray-Ban Meta, usando o pacote
-// expo-meta-wearables-dat 1.3.0 (sessão: createSession ->
-// startSession -> addStreamToSession, e EMWDATStreamView para
+// @chrisgocode/expo-meta-wearables-dat 2.2.0 / DAT SDK 1.0 (sessão:
+// createSession -> startSession -> addCameraToSession, e
+// EMWDATStreamView para
 // mostrar o vídeo). O vídeo fica só neste aparelho: NÃO vai ao
 // vivo para a web. O ao vivo pelos óculos (ponte para o LiveKit)
 // é o passo 3 e ainda não existe.
@@ -42,6 +43,8 @@ const STREAM_LABELS: Record<StreamSessionState, string> = {
   streaming: "Transmitindo",
   paused: "Pausado",
   stopping: "Parando…",
+  started: "Transmitindo",
+  closed: "Parado",
 };
 
 function deviceTypeLabel(device: Device): string {
@@ -159,7 +162,7 @@ export default function OculosScreen() {
     createSession,
     startSession,
     stopSession,
-    addStreamToSession,
+    addCameraToSession,
     capturePhoto,
   } = useMetaGlasses({
     // O app já configura o SDK na abertura (_layout.tsx). Para não
@@ -262,7 +265,7 @@ export default function OculosScreen() {
       sessionRef.current = id;
       setSessionId(id);
       await startSession(id);
-      await addStreamToSession(id, {
+      await addCameraToSession(id, {
         ...STREAM_CONFIG,
         deviceId: connectedDevice.identifier,
       });
@@ -291,7 +294,7 @@ export default function OculosScreen() {
     refreshDevices,
     createSession,
     startSession,
-    addStreamToSession,
+    addCameraToSession,
     stopSession,
   ]);
 

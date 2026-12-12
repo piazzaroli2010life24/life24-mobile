@@ -53,7 +53,7 @@ public final class GlassesLiveTrack {
   public static let shared = GlassesLiveTrack()
 
   private var session: DeviceSession?
-  private var stream: StreamSession?
+  private var camera: Camera?
   private var frameToken: AnyListenerToken?
   private var errorToken: AnyListenerToken?
   private var capturer: LKRTCVideoCapturer?
@@ -86,7 +86,7 @@ public final class GlassesLiveTrack {
     localTracks[id] = track
     let capturer = LKRTCVideoCapturer(delegate: source)
 
-    // Sessão DAT com o óculos (Spike A). O addStream pode retornar nil se
+    // Sessão DAT com o óculos (Spike A). O addCamera pode retornar nil se
     // for chamado no mesmo instante do start(): a sessão muda de estado de
     // forma assíncrona e, sem ceder a MainActor, a transição nunca
     // acontece. Tentamos de novo algumas vezes, dormindo entre as
@@ -104,28 +104,31 @@ public final class GlassesLiveTrack {
     do {
       try session.start()
 
-      // Resolução média, a provada no Spike A e no primeiro ao vivo.
-      // A alta foi testada em 2026-12-11 e o stream abre mas não entrega
-      // frames (tela preta na prévia do ao vivo e na web), então não usar.
-      var stream: StreamSession?
+      // Resolução ALTA (720x1280) com o DAT SDK 1.0: a partir do SDK 0.8
+      // o vídeo dos óculos vem por Wi-Fi direto (com as permissões de rede
+      // local/hotspot no app.json), não mais só por Bluetooth. No SDK 0.6
+      // a alta abria mas não entregava frames (teste de 2026-12-11). Se
+      // voltar a ficar preta, trocar .high por .medium aqui é o plano B.
+      var camera: Camera?
       for attempt in 1...10 {
-        stream = try session.addStream(
-          config: StreamSessionConfig(
+        camera = try session.addCamera(
+          config: StreamConfiguration(
             videoCodec: .raw,
-            resolution: .medium,
-            frameRate: 24,
-            skipAppLaunch: false
+            audioCodec: nil,
+            resolution: .high,
+            frameRate: 24
           )
         )
-        if stream != nil {
-          NSLog("[GlassesLiveKit] live: addStream ok na tentativa %d", attempt)
+        if camera != nil {
+          NSLog("[GlassesLiveKit] live: addCamera ok na tentativa %d", attempt)
           break
         }
         try await Task.sleep(nanoseconds: 500_000_000)
       }
-      guard let stream else {
-        throw GlassesLiveError.streamFailed("addStream retornou nil")
+      guard let camera else {
+        throw GlassesLiveError.streamFailed("addCamera retornou nil")
       }
+      let stream = camera.stream
 
       // Cada frame dos óculos vai direto para a fonte do WebRTC. O formato
       // 420v (NV12) é aceito pelo LKRTCCVPixelBuffer sem conversão.
@@ -151,10 +154,10 @@ public final class GlassesLiveTrack {
         NSLog("[GlassesLiveKit] live: erro do stream: %@", String(describing: error))
       }
 
-      await stream.start()
+      stream.start()
 
       self.session = session
-      self.stream = stream
+      self.camera = camera
       self.capturer = capturer
       self.videoSource = source
       self.videoTrack = track
@@ -176,14 +179,14 @@ public final class GlassesLiveTrack {
   public func stop() async {
     frameToken = nil
     errorToken = nil
-    await stream?.stop()
+    camera?.stop()
     session?.stop()
     if let id = trackId,
        let localTracks = webrtcModule?.value(forKey: "localTracks") as? NSMutableDictionary {
       localTracks.removeObject(forKey: id)
     }
     NSLog("[GlassesLiveKit] live parado após %d frames", frameCount)
-    stream = nil
+    camera = nil
     session = nil
     capturer = nil
     videoSource = nil

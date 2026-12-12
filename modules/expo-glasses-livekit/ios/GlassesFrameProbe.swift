@@ -29,7 +29,7 @@ public enum ProbeError: LocalizedError {
 /// frame no log (NSLog), depois para a sessão e devolve o resumo.
 ///
 /// Segue o mesmo fluxo que o pacote expo-meta-wearables-dat usa na prévia
-/// local (createSession → start → addStream → stream.start()).
+/// local (createSession → start → addCamera → stream.start()).
 ///
 /// Nunca rode junto com a prévia local da tela de óculos: as duas sessões DAT
 /// competiriam pelo mesmo óculos. Pare a prévia antes de rodar a prova.
@@ -71,13 +71,13 @@ public final class GlassesFrameProbe {
     do {
       try session.start()
 
-      // O addStream pode retornar nil se for chamado no mesmo instante do
+      // O addCamera pode retornar nil se for chamado no mesmo instante do
       // start(): a sessão muda de estado de forma assíncrona e, sem ceder a
       // MainActor, a transição nunca acontece. No fluxo do pacote Expo cada
       // etapa passa pela ponte JS e cede a fila naturalmente. Aqui tentamos
       // de novo algumas vezes, dormindo entre as tentativas (o sleep cede a
       // MainActor e deixa o SDK processar a transição).
-      var stream: StreamSession?
+      var camera: Camera?
       var lastState = "desconhecido"
       let stateToken = session.statePublisher.listen { state in
         Task { @MainActor in
@@ -85,28 +85,29 @@ public final class GlassesFrameProbe {
         }
       }
       for attempt in 1...10 {
-        stream = try session.addStream(
-          config: StreamSessionConfig(
+        camera = try session.addCamera(
+          config: StreamConfiguration(
             videoCodec: .raw,
-            resolution: .medium,
-            frameRate: 24,
-            skipAppLaunch: false
+            audioCodec: nil,
+            resolution: .high,
+            frameRate: 24
           )
         )
-        if stream != nil {
-          NSLog("[GlassesLiveKit] probe: addStream ok na tentativa %d", attempt)
+        if camera != nil {
+          NSLog("[GlassesLiveKit] probe: addCamera ok na tentativa %d", attempt)
           break
         }
         lastState = "tentativa \(attempt) retornou nil"
         try await Task.sleep(nanoseconds: 500_000_000)
       }
       _ = stateToken
-      guard let stream else {
+      guard let camera else {
         session.stop()
         throw ProbeError.streamFailed(
-          "addStream retornou nil em 10 tentativas (\(lastState))"
+          "addCamera retornou nil em 10 tentativas (\(lastState))"
         )
       }
+      let stream = camera.stream
 
       var frameToken: AnyListenerToken?
       frameToken = stream.videoFramePublisher.listen { [weak self] frame in
@@ -115,13 +116,13 @@ public final class GlassesFrameProbe {
         }
       }
 
-      await stream.start()
+      stream.start()
       NSLog("[GlassesLiveKit] probe: stream iniciado, contando frames por 10 s")
 
       try await Task.sleep(nanoseconds: Self.probeDurationNs)
 
       frameToken = nil
-      await stream.stop()
+      camera.stop()
       session.stop()
 
       NSLog(
