@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert,
+  ActivityIndicator,
   FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,260 +11,321 @@ import {
   View,
 } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { Life24Colors, Life24Radii } from "@/constants/life24-theme";
+import { supabase } from "@/lib/supabase/client";
+import {
+  CATEGORIAS,
+  MENSAGEM_TABELAS_AUSENTES,
+  formatarBRL,
+  localDoAnuncio,
+  type Listing,
+} from "@/lib/marketplace";
 
-type Product = {
-  name: string;
-  category: string;
-  price: string;
-  oldPrice: string;
-  condition: string;
-  location: string;
-  image: string;
-  badge: string;
-};
-
-const products: Product[] = [
-  {
-    name: "Fone sem fio Pulse",
-    category: "Eletrônicos",
-    price: "R$ 249,90",
-    oldPrice: "R$ 319,90",
-    condition: "Novo",
-    location: "São Paulo, SP",
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
-    badge: "Oferta",
-  },
-  {
-    name: "Câmera instantânea",
-    category: "Fotografia",
-    price: "R$ 389,00",
-    oldPrice: "",
-    condition: "Usado — ótimo estado",
-    location: "Curitiba, PR",
-    image:
-      "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=85",
-    badge: "Popular",
-  },
-  {
-    name: "Tênis urbano",
-    category: "Moda",
-    price: "R$ 199,90",
-    oldPrice: "",
-    condition: "Novo",
-    location: "Rio de Janeiro, RJ",
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85",
-    badge: "",
-  },
-  {
-    name: "Cadeira de escritório",
-    category: "Casa e escritório",
-    price: "R$ 450,00",
-    oldPrice: "R$ 520,00",
-    condition: "Usado — bom estado",
-    location: "Belo Horizonte, MG",
-    image:
-      "https://images.unsplash.com/photo-1505797149-43b0069ec26b?auto=format&fit=crop&w=900&q=85",
-    badge: "Oferta",
-  },
-  {
-    name: "Relógio clássico",
-    category: "Acessórios",
-    price: "R$ 279,00",
-    oldPrice: "",
-    condition: "Novo",
-    location: "Porto Alegre, RS",
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85",
-    badge: "",
-  },
-  {
-    name: "Mochila para viagem",
-    category: "Acessórios",
-    price: "R$ 159,90",
-    oldPrice: "",
-    condition: "Novo",
-    location: "Recife, PE",
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85",
-    badge: "Popular",
-  },
-];
-
-const categories = [
-  "Todos",
-  "Eletrônicos",
-  "Moda",
-  "Casa e escritório",
-  "Acessórios",
-  "Fotografia",
-];
+const TODAS = "Todos";
 
 export default function MarketplaceScreen() {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("Todos");
+  const [category, setCategory] = useState<string>(TODAS);
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const firstLoad = useRef(true);
+  const searchRef = useRef(search);
+  searchRef.current = search;
+  const categoryRef = useRef(category);
+  categoryRef.current = category;
 
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return products.filter((product) => {
-      const matchesCategory =
-        category === "Todos" || product.category === category;
-      const matchesSearch =
-        query.length === 0 ||
-        product.name.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query) ||
-        product.location.toLowerCase().includes(query);
-      return matchesCategory && matchesSearch;
-    });
+  const load = useCallback(
+    async (busca: string, categoria: string, isRefresh = false) => {
+      if (isRefresh) setRefreshing(true);
+      try {
+        let query = supabase
+          .from("marketplace_listings")
+          .select("*")
+          .eq("status", "ativo")
+          .order("created_at", { ascending: false })
+          .limit(100);
+
+        const termo = busca.trim();
+        if (termo) {
+          const escapado = termo.replace(/[%_\\]/g, "\\$&");
+          query = query.ilike("title", `%${escapado}%`);
+        }
+        if (categoria !== TODAS) {
+          query = query.eq("category", categoria);
+        }
+
+        const { data, error } = await query;
+        if (error) {
+          setListings([]);
+          setLoadError(MENSAGEM_TABELAS_AUSENTES);
+          return;
+        }
+        setLoadError(null);
+        setListings((data ?? []) as Listing[]);
+      } catch {
+        setListings([]);
+        setLoadError(MENSAGEM_TABELAS_AUSENTES);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [],
+  );
+
+  // Busca/categoria com pequeno atraso para não consultar a cada tecla.
+  useEffect(() => {
+    if (firstLoad.current) {
+      firstLoad.current = false;
+      void load(search, category);
+      return;
+    }
+    const timer = setTimeout(() => void load(search, category), 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, category]);
 
-  function showProduct(product: Product) {
-    Alert.alert(
-      product.name,
-      "Anúncio de demonstração — a compra ainda não está disponível no app.",
-    );
-  }
+  // Ao voltar para a tela (ex.: depois de criar um anúncio), recarrega.
+  useFocusEffect(
+    useCallback(() => {
+      if (!firstLoad.current) void load(searchRef.current, categoryRef.current);
+    }, [load]),
+  );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Pressable onPress={() => router.back()} style={styles.backButton}>
-        <Text style={styles.backButtonText}>← Voltar</Text>
-      </Pressable>
-
-      <Text style={styles.kicker}>Compre e venda com a comunidade</Text>
-      <Text style={styles.title}>Marketplace</Text>
-
-      <TextInput
-        style={styles.search}
-        value={search}
-        onChangeText={setSearch}
-        placeholder="Buscar produtos..."
-        placeholderTextColor="#71717A"
-        accessibilityLabel="Buscar produtos"
-      />
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.categories}
-        contentContainerStyle={styles.categoriesContent}
-      >
-        {categories.map((item) => (
-          <Pressable
-            key={item}
-            style={[
-              styles.categoryChip,
-              category === item ? styles.categoryChipActive : null,
-            ]}
-            onPress={() => setCategory(item)}
-          >
-            <Text
-              style={[
-                styles.categoryChipText,
-                category === item ? styles.categoryChipTextActive : null,
-              ]}
-            >
-              {item}
-            </Text>
+    <FlatList
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      data={listings}
+      keyExtractor={(item) => item.id}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => void load(search, category, true)}
+          tintColor={Life24Colors.violetSoft}
+        />
+      }
+      ListHeaderComponent={
+        <View>
+          <Pressable onPress={() => router.back()} style={styles.backButton}>
+            <Text style={styles.backButtonText}>← Voltar</Text>
           </Pressable>
-        ))}
-      </ScrollView>
 
-      {filtered.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>Nenhum produto encontrado</Text>
-          <Text style={styles.emptyText}>
-            Tente outra busca ou outra categoria.
+          <Text style={styles.kicker}>Compre e venda com a comunidade</Text>
+          <Text style={styles.title}>Marketplace</Text>
+          <Text style={styles.subtitle}>
+            Taxa de só 5% no Pix e 9% no cartão. Anuncie em 1 minuto e venda
+            ao vivo com os óculos.
           </Text>
+
+          <View style={styles.actionsRow}>
+            <Pressable
+              style={styles.createButton}
+              onPress={() => router.push("/marketplace-novo" as never)}
+            >
+              <Text style={styles.createButtonText}>+ Criar anúncio</Text>
+            </Pressable>
+            <Pressable
+              style={styles.secondaryButton}
+              onPress={() =>
+                router.push("/marketplace-meus?aba=anuncios" as never)
+              }
+            >
+              <Text style={styles.secondaryButtonText}>Meus anúncios</Text>
+            </Pressable>
+            <Pressable
+              style={styles.secondaryButton}
+              onPress={() =>
+                router.push("/marketplace-meus?aba=pedidos" as never)
+              }
+            >
+              <Text style={styles.secondaryButtonText}>Pedidos</Text>
+            </Pressable>
+          </View>
+
+          <TextInput
+            style={styles.search}
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Buscar produtos..."
+            placeholderTextColor={Life24Colors.textDim}
+            accessibilityLabel="Buscar produtos"
+            returnKeyType="search"
+            onSubmitEditing={() => void load(search, category)}
+          />
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.categories}
+            contentContainerStyle={styles.categoriesContent}
+          >
+            {[TODAS, ...CATEGORIAS].map((item) => (
+              <Pressable
+                key={item}
+                style={[
+                  styles.categoryChip,
+                  category === item ? styles.categoryChipActive : null,
+                ]}
+                onPress={() => setCategory(item)}
+              >
+                <Text
+                  style={[
+                    styles.categoryChipText,
+                    category === item ? styles.categoryChipTextActive : null,
+                  ]}
+                >
+                  {item}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
         </View>
-      ) : (
-        <FlatList
-          data={filtered}
-          keyExtractor={(item) => item.name}
-          scrollEnabled={false}
-          contentContainerStyle={styles.productsList}
-          renderItem={({ item }) => (
-            <View style={styles.card}>
+      }
+      ListEmptyComponent={
+        loading ? (
+          <View style={styles.empty}>
+            <ActivityIndicator size="large" color={Life24Colors.violetSoft} />
+            <Text style={styles.emptyText}>Carregando anúncios...</Text>
+          </View>
+        ) : loadError ? (
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>Marketplace indisponível</Text>
+            <Text style={styles.emptyText}>{loadError}</Text>
+          </View>
+        ) : (
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>Nenhum anúncio encontrado</Text>
+            <Text style={styles.emptyText}>
+              Tente outra busca ou outra categoria — ou seja o primeiro a
+              anunciar.
+            </Text>
+          </View>
+        )
+      }
+      renderItem={({ item }) => {
+        const foto = item.image_urls?.[0];
+        const local = localDoAnuncio(item);
+        return (
+          <Pressable
+            style={styles.card}
+            onPress={() =>
+              router.push(`/marketplace-detalhe?id=${item.id}` as never)
+            }
+          >
+            {foto ? (
               <Image
-                source={{ uri: item.image }}
+                source={{ uri: foto }}
                 style={styles.productImage}
                 contentFit="cover"
                 transition={200}
               />
-              {item.badge ? (
-                <Text style={styles.badge}>{item.badge}</Text>
-              ) : null}
-              <View style={styles.cardBody}>
-                <Text style={styles.cardCategory}>{item.category}</Text>
-                <Text style={styles.cardName}>{item.name}</Text>
-                <View style={styles.priceRow}>
-                  <Text style={styles.price}>{item.price}</Text>
-                  {item.oldPrice ? (
-                    <Text style={styles.oldPrice}>{item.oldPrice}</Text>
-                  ) : null}
-                </View>
-                <Text style={styles.meta}>
-                  {item.condition} · {item.location}
-                </Text>
-                <Pressable
-                  style={styles.viewButton}
-                  onPress={() => showProduct(item)}
-                >
-                  <Text style={styles.viewButtonText}>Ver produto</Text>
-                </Pressable>
+            ) : (
+              <View style={[styles.productImage, styles.noPhoto]}>
+                <Text style={styles.noPhotoText}>Sem foto</Text>
+              </View>
+            )}
+            {item.is_demo ? (
+              <Text style={styles.badge}>Demonstração</Text>
+            ) : null}
+            <View style={styles.cardBody}>
+              <Text style={styles.cardCategory}>{item.category}</Text>
+              <Text style={styles.cardName} numberOfLines={2}>
+                {item.title}
+              </Text>
+              <Text style={styles.price}>{formatarBRL(item.price_cents)}</Text>
+              <Text style={styles.meta}>
+                {item.condition}
+                {local ? ` · ${local}` : ""}
+              </Text>
+              <Text style={styles.meta}>Vendedor: {item.seller_name}</Text>
+              <View style={styles.viewButton}>
+                <Text style={styles.viewButtonText}>Ver produto</Text>
               </View>
             </View>
-          )}
-        />
-      )}
-
-      <Text style={styles.demoNote}>
-        Os anúncios desta tela são conteúdo de demonstração, iguais aos da
-        web. Ainda não há compra, venda ou anúncio de verdade.
-      </Text>
-    </ScrollView>
+          </Pressable>
+        );
+      }}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0b0d12",
+    backgroundColor: Life24Colors.background,
   },
   content: {
     paddingHorizontal: 16,
     paddingTop: 56,
     paddingBottom: 32,
+    gap: 16,
   },
   backButton: {
     alignSelf: "flex-start",
     marginBottom: 16,
   },
   backButtonText: {
-    color: "#C4B5FD",
+    color: Life24Colors.violetKicker,
     fontSize: 14,
     fontWeight: "600",
   },
   kicker: {
-    color: "#C4B5FD",
+    color: Life24Colors.violetKicker,
     fontSize: 14,
   },
   title: {
-    color: "#FFFFFF",
+    color: Life24Colors.text,
     fontSize: 30,
     fontWeight: "800",
     marginTop: 4,
   },
-  search: {
-    backgroundColor: "rgba(255, 255, 255, 0.04)",
+  subtitle: {
+    color: Life24Colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 6,
+  },
+  actionsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 16,
+  },
+  createButton: {
+    backgroundColor: Life24Colors.violet,
+    borderRadius: Life24Radii.pill,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  createButtonText: {
+    color: Life24Colors.text,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  secondaryButton: {
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: 12,
-    color: "#FFFFFF",
+    borderColor: Life24Colors.borderStrong,
+    borderRadius: Life24Radii.pill,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  secondaryButtonText: {
+    color: Life24Colors.textBody,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  search: {
+    backgroundColor: Life24Colors.inputBackground,
+    borderWidth: 1,
+    borderColor: Life24Colors.border,
+    borderRadius: Life24Radii.md,
+    color: Life24Colors.text,
     fontSize: 15,
-    marginTop: 20,
+    marginTop: 16,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -276,15 +338,15 @@ const styles = StyleSheet.create({
   },
   categoryChip: {
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderColor: Life24Colors.border,
     backgroundColor: "rgba(255, 255, 255, 0.03)",
-    borderRadius: 999,
+    borderRadius: Life24Radii.pill,
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
   categoryChipActive: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#FFFFFF",
+    backgroundColor: Life24Colors.text,
+    borderColor: Life24Colors.text,
   },
   categoryChipText: {
     color: "#D4D4D8",
@@ -294,29 +356,33 @@ const styles = StyleSheet.create({
     color: "#111827",
     fontWeight: "700",
   },
-  productsList: {
-    gap: 16,
-    marginTop: 20,
-  },
   card: {
     backgroundColor: "rgba(255, 255, 255, 0.035)",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: 16,
+    borderColor: Life24Colors.border,
+    borderRadius: Life24Radii.lg,
     overflow: "hidden",
   },
   productImage: {
     width: "100%",
     aspectRatio: 16 / 10,
-    backgroundColor: "#1F2937",
+    backgroundColor: Life24Colors.surfaceElevated,
+  },
+  noPhoto: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  noPhotoText: {
+    color: Life24Colors.textDim,
+    fontSize: 14,
   },
   badge: {
     position: "absolute",
     top: 12,
     left: 12,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    borderRadius: 999,
-    color: "#FFFFFF",
+    backgroundColor: "rgba(0, 0, 0, 0.55)",
+    borderRadius: Life24Radii.pill,
+    color: Life24Colors.warning,
     fontSize: 12,
     fontWeight: "700",
     overflow: "hidden",
@@ -327,34 +393,24 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   cardCategory: {
-    color: "#C4B5FD",
+    color: Life24Colors.violetKicker,
     fontSize: 12,
     fontWeight: "700",
   },
   cardName: {
-    color: "#FFFFFF",
+    color: Life24Colors.text,
     fontSize: 17,
     fontWeight: "700",
     marginTop: 4,
   },
-  priceRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 8,
+  price: {
+    color: Life24Colors.text,
+    fontSize: 20,
+    fontWeight: "800",
     marginTop: 8,
   },
-  price: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "800",
-  },
-  oldPrice: {
-    color: "#71717A",
-    fontSize: 13,
-    textDecorationLine: "line-through",
-  },
   meta: {
-    color: "#A1A1AA",
+    color: Life24Colors.textSecondary,
     fontSize: 12,
     marginTop: 6,
   },
@@ -366,29 +422,26 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   viewButtonText: {
-    color: "#DDD6FE",
+    color: Life24Colors.violetText,
     fontSize: 14,
     fontWeight: "700",
   },
   empty: {
     alignItems: "center",
-    paddingVertical: 32,
+    gap: 10,
+    paddingVertical: 40,
+    paddingHorizontal: 16,
   },
   emptyTitle: {
-    color: "#FFFFFF",
+    color: Life24Colors.text,
     fontSize: 16,
     fontWeight: "700",
-  },
-  emptyText: {
-    color: "#A1A1AA",
-    fontSize: 14,
-    marginTop: 8,
     textAlign: "center",
   },
-  demoNote: {
-    color: "#71717A",
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: 20,
+  emptyText: {
+    color: Life24Colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: "center",
   },
 });
