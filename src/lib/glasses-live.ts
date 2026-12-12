@@ -27,13 +27,7 @@ export async function publishGlassesTrack(
       readyState: "live",
       remote: false,
     });
-    // Informa o tamanho da imagem dos óculos (resolução média 504x896)
-    // nas restrições do track. Sem isso o LiveKit reclama "could not
-    // determine track dimensions" a cada entrada ao vivo.
-    const localTrack = new LocalVideoTrack(mediaStreamTrack, {
-      width: 504,
-      height: 896,
-    });
+    const localTrack = new LocalVideoTrack(mediaStreamTrack);
     await room.localParticipant.publishTrack(localTrack, {
       source: Track.Source.Camera,
       // Qualidade máxima: sem camadas simulcast (a web recebe a imagem
