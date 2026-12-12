@@ -30,12 +30,10 @@ export async function publishGlassesTrack(
     const localTrack = new LocalVideoTrack(mediaStreamTrack);
     await room.localParticipant.publishTrack(localTrack, {
       source: Track.Source.Camera,
-      // Qualidade máxima: sem camadas simulcast (a web recebe a imagem
-      // cheia) e taxa de dados alta para não pixelar. Se a rede apertar,
-      // prefere baixar a fluidez a borrar a imagem.
-      simulcast: false,
-      videoEncoding: { maxBitrate: 3_500_000, maxFramerate: 24 },
-      degradationPreference: "maintain-resolution",
+      // Publicação igual à do teste das cores (Spike B), que funciona.
+      // Em 2026-12-12 o ao vivo com simulcast desligado e taxa forçada
+      // de 3,5 Mbps entrou na sala mas não enviou nenhum quadro
+      // (framesEncoded 0), enquanto os dois spikes isolados funcionavam.
     });
     return { trackId, localTrack };
   } catch (err) {
