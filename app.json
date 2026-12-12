@@ -33,6 +33,7 @@
           }
         }
       ],
+      "./plugins/withoutDeterministicUuids.js",
       [
         "@chrisgocode/expo-meta-wearables-dat",
         {
