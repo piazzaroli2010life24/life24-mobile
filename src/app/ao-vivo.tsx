@@ -24,6 +24,7 @@ import {
 import { useMetaGlasses } from "@/hooks/useMetaGlasses";
 import { supabase } from "@/lib/supabase/client";
 import {
+  iniciarOculosAoVivo,
   pararOculosAoVivo,
   publishGlassesTrack,
   unpublishGlassesTrack,
@@ -73,10 +74,10 @@ function PreviaLocal({ espelhar }: { espelhar: boolean }) {
  * O áudio é o microfone do iPhone (LiveKitRoom com audio ligado).
  */
 function PublicadorOculos({
-  deviceId,
+  trackId,
   onError,
 }: {
-  deviceId: string;
+  trackId: string;
   onError: (message: string) => void;
 }) {
   const room = useRoomContext();
@@ -87,7 +88,7 @@ function PublicadorOculos({
 
     const publish = async () => {
       try {
-        const result = await publishGlassesTrack(room, deviceId);
+        const result = await publishGlassesTrack(room, trackId);
         if (cancelled) {
           await unpublishGlassesTrack(room, result.localTrack).catch(
             () => {},
@@ -126,7 +127,7 @@ function PublicadorOculos({
         void pararOculosAoVivo().catch(() => {});
       }
     };
-  }, [room, deviceId, onError]);
+  }, [room, trackId, onError]);
 
   return null;
 }
@@ -137,6 +138,7 @@ export default function AoVivoScreen() {
   const [modo, setModo] = useState<Modo>("oculos");
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [glassesTrackId, setGlassesTrackId] = useState<string | null>(null);
   const identityRef = useRef(
     `iphone-${Date.now().toString(36)}${Math.floor(
       Math.random() * 1000000,
@@ -246,6 +248,14 @@ export default function AoVivoScreen() {
       }
 
       try {
+        // Liga os óculos antes de entrar na sala (ordem do teste de
+        // frames, que funciona). Ligar já dentro da sala dava tela preta.
+        if (modoEscolhido === "oculos" && connectedDevice) {
+          const trackId = await iniciarOculosAoVivo(
+            connectedDevice.identifier,
+          );
+          setGlassesTrackId(trackId);
+        }
         // Identidade fixa por usuário: entrar de novo substitui a sessão
         // antiga na sala, em vez de deixar uma tela preta fantasma ao
         // lado da live. Sem sessão, mantém o nome aleatório.
@@ -276,6 +286,8 @@ export default function AoVivoScreen() {
         setToken(data.token);
         setStatus("ao-vivo");
       } catch (err) {
+        void pararOculosAoVivo().catch(() => {});
+        setGlassesTrackId(null);
         console.error("Erro ao entrar ao vivo:", err);
         setError(
           "Não foi possível entrar ao vivo. Confira se o site está rodando no PC (npm run dev) e se o endereço do servidor de token está certo no .env do app (EXPO_PUBLIC_LIVEKIT_TOKEN_URL).",
@@ -302,9 +314,9 @@ export default function AoVivoScreen() {
             sairDoAoVivo();
           }}
         >
-          {modo === "oculos" && connectedDevice ? (
+          {modo === "oculos" && glassesTrackId ? (
             <PublicadorOculos
-              deviceId={connectedDevice.identifier}
+              trackId={glassesTrackId}
               onError={erroOculos}
             />
           ) : null}
